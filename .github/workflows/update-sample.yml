@@ -1,0 +1,70 @@
+name: Update .com sample
+
+on:
+  schedule:
+    - cron: '18 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: com-sample
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Fetch the sample from the DomainKits API
+        env:
+          DOMAINKITS_API_KEY: ${{ secrets.DOMAINKITS_API_KEY }}
+        shell: python
+        run: |
+          import json, os, random, time, urllib.request
+
+          def call(name, **arguments):
+              body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                 "params": {"name": name, "arguments": arguments}}).encode()
+              request = urllib.request.Request("https://api.domainkits.com/v1/mcp", data=body, headers={
+                  "Content-Type": "application/json",
+                  "Accept": "application/json, text/event-stream",
+                  "User-Agent": "domainkits-sample/1.0",
+                  "X-API-Key": os.environ["DOMAINKITS_API_KEY"]})
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  result = json.load(response)["result"]["structuredContent"]
+              if not result.get("success"):
+                  raise SystemExit(f"{name}: {result.get('message') or result.get('error')}")
+              return result
+
+          def collect(age_range, min_age):
+              found = set()
+              for page in random.sample(range(1, 51), 50):
+                  for row in call("expired", tld="com", type="all_alpha", age_range=age_range, sort="age_desc", page=str(page))["data"]:
+                      label = row["domain"].removesuffix(".com")
+                      if row["domain"].endswith(".com") and label.isalpha() and len(label) < 10 and row["age_years"] >= min_age:
+                          found.add(row["domain"])
+                  if len(found) >= 20:
+                      break
+                  time.sleep(4)
+              return found
+
+          found = collect("20+", 20)
+          if len(found) < 20:
+              found = collect("10-20,20+", 10)
+
+          if len(found) < 20:
+              raise SystemExit(f"only {len(found)} matching domains")
+          with open("examples/com-sample.txt", "w", newline="\n") as f:
+              f.write("\n".join(sorted(random.sample(sorted(found), 20))) + "\n")
+
+      - name: Commit
+        run: |
+          if [ -z "$(git status --porcelain -- examples/com-sample.txt)" ]; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add examples/com-sample.txt
+          git commit -m "Update .com sample $(date -u '+%Y-%m-%d')"
+          git push
