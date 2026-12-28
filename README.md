@@ -63,7 +63,7 @@ Lets AI find expired domains with [domainkits/domainkits-mcp](https://github.com
 - **Judge the value**: registration history, backlink profile, and search volume and CPC for the keyword
 - **Map the name**: the same name across TLDs, and secondary market prices for similar names
 - **Read the status**: what each EPP status code means and what the holder can still do
-- **Automate the workflow**: build these steps into your own skills, or try the ready-made [DomainKits skills](https://domainkits.com/skills)
+- **Automate the workflow**: build these steps into your own skills, or try [domainkits/domainkits-skills](https://github.com/domainkits/domainkits-skills)
 
 ### [CLI](https://github.com/domainkits/domainkits-cli)
 
@@ -91,7 +91,7 @@ Integrates expired domain data into your workflows: the same search with the ful
 - **Go SDK**: [domainkits/domainkits-sdk-go](https://github.com/domainkits/domainkits-sdk-go)
 - **TypeScript SDK**: [domainkits/domainkits-sdk-js](https://github.com/domainkits/domainkits-sdk-js)
 - **n8n node**: [domainkits/domainkits-n8n](https://github.com/domainkits/domainkits-n8n), with a ready-made template that [finds high-value expired domains and emails a CSV report](https://n8n.io/workflows/18101-find-high-value-expired-domains-with-domainkits-and-moz-and-email-a-csv-report/)
-- **Node-RED nodes**: [node-red-contrib-domainkits](https://flows.nodered.org/node/node-red-contrib-domainkits)
+- **Node-RED nodes**: [domainkits/node-red-contrib-domainkits](https://github.com/domainkits/node-red-contrib-domainkits)
 
 ## Sample data
 
