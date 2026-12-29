@@ -2,7 +2,7 @@ name: Update .com sample
 
 on:
   schedule:
-    - cron: '18 6 * * *'
+    - cron: '41 11 * * *'
   workflow_dispatch:
 
 permissions:
